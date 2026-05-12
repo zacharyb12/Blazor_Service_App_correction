@@ -75,16 +75,21 @@
     [Inject]
     private ILocalStorageService _localStorage { get; set; }
 
+
+
     public List<Product> Products { get; set; } = new();
 
     public CreateProductDTOs NewProduct { get; set; } = new();
 
     public LoginForm loginForm { get; set; } = new();
 
+
+
     protected override async Task OnInitializedAsync()
     {
         Products = await _client.GetFromJsonAsync<List<Product>>("https://localhost:7045/api/Product");
     }
+
 
     private async Task AddProduct()
     {
