@@ -1,0 +1,44 @@
+﻿@page "/login"
+@using Blazor_Service_App.Models
+@using Blazor_Service_App.Services
+
+<h3>Login</h3>
+
+<EditForm Model="@Form" OnValidSubmit="OnSubmit">
+
+    <div>
+        <label>Email</label>
+        <InputText @bind-Value="@Form.Email"/>
+        <ValidationMessage For="@(  () => Form.Email )"/>
+    </div>
+
+    <div>
+        <label>Password</label>
+        <InputText @bind-Value="@Form.Password" />
+        <ValidationMessage For="@(  () => Form.Password)" />
+    </div>
+
+    <button type="submit" class="btn btn-outline-success">Login</button>
+</EditForm>
+
+@code {
+
+    public LoginForm Form { get; set; } = new();
+
+    [Inject]
+    private IAuthService _service{ get; set; }
+
+    [Inject]
+    private NavigationManager _nav { get; set; }
+
+    public async Task OnSubmit()
+    {
+        bool result = await _service.Login(Form);
+
+        if(result)
+        {
+            _nav.NavigateTo("/listservice");
+        }
+    }
+
+}

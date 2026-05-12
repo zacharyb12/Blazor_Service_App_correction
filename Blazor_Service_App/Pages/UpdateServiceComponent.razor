@@ -1,0 +1,83 @@
+﻿@page "/update/{id:int}"
+@using Blazor_Service_App.Models
+@using Blazor_Service_App.Services
+
+<h3>UpdateService</h3>
+
+<EditForm Model="@ServiceToUpdate" OnValidSubmit="UpdateServiceItem">
+
+
+    <div>
+        <label>Type</label>
+        <InputText @bind-value="@ServiceToUpdate.Type" />
+        <ValidationMessage For="@( () => ServiceToUpdate.Type)" />
+    </div>
+
+    <div>
+        <label>Informations</label>
+        <InputText @bind-value="@ServiceToUpdate.Informations" />
+        <ValidationMessage For="@( () => ServiceToUpdate.Informations )"/>
+    </div>
+
+        <div>
+        <label>Image</label>
+        <InputText @bind-value="@ServiceToUpdate.ImageUrl" />
+        <ValidationMessage For="@( () => ServiceToUpdate.ImageUrl )"/>
+    </div>
+
+    <div>
+        <label>Date</label>
+        <InputDate @bind-value="@ServiceToUpdate.DateService" />
+        <ValidationMessage For="@( () => ServiceToUpdate.DateService)" />
+    </div>
+
+    <div>
+        <label>Actif</label>
+        <InputCheckbox @bind-value="@ServiceToUpdate.Actif" />
+        <ValidationMessage For="@( () => ServiceToUpdate.Actif)" />
+    </div>
+
+    <button type="submit">Update</button>
+
+</EditForm>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    public UpdateService ServiceToUpdate { get; set; } = new();
+
+    [Inject]
+    private IServiceItemService _service { get; set; }
+
+    [Inject]
+    private NavigationManager _nav { get; set; }
+
+
+    protected override void OnInitialized()
+    {
+        ServiceItem? service = _service.GetById(Id);
+
+        if (service == null)
+        {
+            _nav.NavigateTo("/listservice");
+        }
+
+        ServiceToUpdate.Id = service.Id;
+        ServiceToUpdate.Type = service.Type;
+        ServiceToUpdate.DateService = service.DateService;
+        ServiceToUpdate.Informations = service.Informations;
+        ServiceToUpdate.ImageUrl = service.ImageUrl;
+        ServiceToUpdate.Actif = service.Actif;
+    }
+
+    public void UpdateServiceItem()
+    {
+        bool result = _service.UpdateService(ServiceToUpdate);
+
+        if(result)
+        {
+            _nav.NavigateTo("/listservice");
+        }
+    }
+}

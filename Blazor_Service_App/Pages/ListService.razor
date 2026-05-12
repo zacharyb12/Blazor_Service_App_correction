@@ -1,0 +1,18 @@
+﻿@page "/listservice"
+@using Blazor_Service_App.Models;
+
+<h3>ListService</h3>
+@if(IsAuth)
+{
+    <NavLink class="btn btn-outline-dark" href="/addservice">Ajout de service</NavLink>
+}
+
+@foreach (ServiceItem s in Collections)
+{
+    <div>
+        <h3>@s.Type</h3>
+        <p>@( s.Actif ? "Actif" : "Inactif" )</p>
+        <img src="@s.ImageUrl" alt="@s.Informations"/>
+        <button @onclick="() => NavigateToDetails(s.Id)">Details</button>
+    </div>
+}

@@ -1,0 +1,95 @@
+﻿@page "/details/{id:int}"
+@using Blazor_Service_App.Models
+@using Blazor_Service_App.Services
+
+<h3>DetailsService</h3>
+
+<div>
+    <h3>@Service.Type</h3>
+    <img src="@Service.ImageUrl" alt="@Service.Type" />
+    <p>@Service.Informations</p>
+    <p>@Service.DateService</p>
+    <p>@(Service.Actif ? "Actif" : "Inactif" )</p>
+    <p>@Service.AccompagnateurId</p>
+    <div>
+        @foreach(string s in Service.Participants)
+        {
+            <p>@s</p>
+        }
+        @if(IsOpen)
+        {
+            <input type="text" @bind-value="@NameToAdd" />
+            <button @onclick="AddPerson">Add</button>
+        }
+        else
+        {
+            <button @onclick="ToggleIsOpen">Add de person</button>
+        }
+    </div>
+    <div>
+        <button @onclick="NavigateToUpdate">Update</button>
+        <button @onclick="DeleteService">Delete</button>
+    </div>
+
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    public ServiceItem Service { get; set; }
+
+    public bool IsOpen { get; set; } = false;
+
+    public string NameToAdd { get; set; } = string.Empty;
+
+    [Inject]
+    private NavigationManager _nav { get; set; }
+
+    [Inject]
+    private IServiceItemService _service { get; set; }
+
+    protected override void OnInitialized()
+    {
+        ServiceItem? service = _service.GetById(Id);
+
+        if(service == null)
+        {
+            _nav.NavigateTo("/listservice");
+        }
+
+        Service = service;
+    }
+
+
+    public void NavigateToUpdate()
+    {
+        _nav.NavigateTo($"/update/{Id}");
+    }
+
+    public void DeleteService()
+    {
+        bool result = _service.DeleteService(Id);
+
+        if(result)
+        {
+            _nav.NavigateTo("/listservice");
+        }
+    }
+
+    public void ToggleIsOpen()
+    {
+        IsOpen = !IsOpen; 
+    }
+
+    public void AddPerson()
+    {
+        bool result =  _service.AddPersonToParticipants(NameToAdd,Id);
+
+        if(result)
+        {
+            ToggleIsOpen();
+            NameToAdd = "";
+        }
+    }
+}

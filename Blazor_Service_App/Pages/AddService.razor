@@ -1,0 +1,67 @@
+﻿@page "/addservice"
+@using Blazor_Service_App.Models
+@using Blazor_Service_App.Services
+
+    <h3>AddService</h3>
+    <EditForm Model="NewService" OnValidSubmit="OnSubmit">
+
+        <div>
+            <label>Type</label>
+            <input type="text" @bind-value="NewService.Type"/>
+            <ValidationMessage For="@( () => NewService.Type)"/>
+        </div>
+
+    <div>
+        <label>Date</label>
+        <InputDate  @bind-value="NewService.DateService" />
+        <ValidationMessage For="@( () => NewService.DateService)" />
+    </div>
+
+    <div>
+        <label>Informations</label>
+        <input type="text" @bind-value="NewService.Informations" />
+        <ValidationMessage For="@( () => NewService.Informations)" />
+    </div>
+
+    <div>
+        <label>Image</label>
+        <input type="text" @bind-value="NewService.ImageUrl" />
+        <ValidationMessage For="@( () => NewService.ImageUrl)" />
+    </div>
+
+        <button type="submit">Ajouter Service</button>
+    </EditForm>
+
+@code{
+
+    public AddServiceItem NewService { get; set; } = new();
+
+    [Inject]
+    private IServiceItemService _service { get; set; } 
+
+    [Inject]
+    private NavigationManager _nav { get; set; }
+
+    [Inject]
+    private IAuthService _authService { get; set; }
+
+    public void OnSubmit()
+    {
+        bool result = _service.AddService(NewService);
+
+        if(result)
+        {
+            _nav.NavigateTo("/listservice");
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        bool isAuth = await _authService.IsAuthenticated();
+
+        if(!isAuth)
+        {
+            _nav.NavigateTo("/login");
+        }
+    }
+}

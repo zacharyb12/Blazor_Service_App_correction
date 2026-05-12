@@ -1,0 +1,84 @@
+﻿@using Blazor_Service_App.Services
+@inject IAuthService _service
+
+<div class="top-row ps-3 navbar navbar-dark">
+    <div class="container-fluid">
+
+        <a class="navbar-brand" href="">Blazor_Service_App</a>
+
+        <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+
+    </div>
+</div>
+
+<div class="@NavMenuCssClass nav-scrollable" @onclick="ToggleNavMenu">
+    <nav class="nav flex-column">
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="listservice" Match="NavLinkMatch.All">
+                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> List Service
+            </NavLink>
+        </div>
+
+        @if(!IsAuthenticated)
+        {
+            
+            <NavLink class="btn btn-outline-success" href="register">Register</NavLink>
+            <NavLink class="btn btn-outline-primary" href="login">Login</NavLink>
+        }
+        else
+        {
+            <button @onclick="Logout" class="btn btn-outline-danger">Logout</button>
+        }
+
+    </nav>
+</div>
+
+@code {
+    private bool collapseNavMenu = true;
+
+    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+
+    private void ToggleNavMenu()
+    {
+        collapseNavMenu = !collapseNavMenu;
+    }
+    // Auth
+    private bool IsAuthenticated;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        _service.OnChange += UpdateAuthState;
+
+        IsAuthenticated = await _service.IsAuthenticated();
+    }
+
+
+    private void UpdateAuthState()
+    {
+        IsAuthenticated = _service.CurrentUser != null;
+        InvokeAsync(StateHasChanged);
+    }
+
+
+    public void Dispose()
+    {
+        _service.OnChange -= UpdateAuthState;
+
+    }
+
+    private async Task Logout()
+    {
+        await _service.Logout();
+    }
+}
