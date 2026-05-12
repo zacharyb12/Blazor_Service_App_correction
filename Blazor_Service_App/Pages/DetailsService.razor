@@ -2,34 +2,43 @@
 @using Blazor_Service_App.Models
 @using Blazor_Service_App.Services
 
-<h3>DetailsService</h3>
+<h1 class="my-3 text-center card p-2 w-25 mx-auto bg-info text-light">DetailsService</h1>
 
-<div>
-    <h3>@Service.Type</h3>
-    <img src="@Service.ImageUrl" alt="@Service.Type" />
-    <p>@Service.Informations</p>
-    <p>@Service.DateService</p>
-    <p>@(Service.Actif ? "Actif" : "Inactif" )</p>
-    <p>@Service.AccompagnateurId</p>
-    <div>
+<div class="card m-3 p-3">
+    <h3 class="text-center p-3 my-3">@Service.Type</h3>
+    <img src="@Service.ImageUrl" alt="@Service.Type" width="600" class="d-block mx-auto"/>
+    <div class="card p-2 my-3">
+        <p class="p-2 text-start"><span class="fw-bolder">Infos : </span>@Service.Informations</p>
+        <p class="p-2 text-start"><span class="fw-bolder">Date : </span>@Service.DateService</p>
+        <p class="p-2 text-start"><span class="fw-bolder">Status : </span>@(Service.Actif ? "Actif" : "Inactif")</p>
+        <p class="p-2 text-start"><span class="fw-bolder">Accompagnateur : </span>@Service.AccompagnateurId</p>
+    </div>
+    <div class="card text-center p-3 w-75 mx-auto my-3">
         @foreach(string s in Service.Participants)
         {
-            <p>@s</p>
+            <p class="p-2 fw-bold card w-25 mx-auto">@s</p>
         }
+
         @if(IsOpen)
         {
-            <input type="text" @bind-value="@NameToAdd" />
-            <button @onclick="AddPerson">Add</button>
+            <div class="d-flex justify-content-center">
+                <input type="text" @bind-value="@NameToAdd" class="form-control w-25 text-center" />
+                <button @onclick="AddPerson" class="btn btn-sm btn-outline-warning text-black mx-1">+</button>
+            </div>
         }
         else
         {
-            <button @onclick="ToggleIsOpen">Add de person</button>
+            <button @onclick="ToggleIsOpen" class="btn btn-outline-warning text-black mx-auto my-3 w-50">Add de person</button>
         }
+
     </div>
-    <div>
-        <button @onclick="NavigateToUpdate">Update</button>
-        <button @onclick="DeleteService">Delete</button>
-    </div>
+    @if (IsAuth)
+    {
+        <div class="d-flex justify-content-evenly my-3 p-3">
+            <button class="btn btn-sm btn-outline-primary text-black mx-auto w-25" @onclick="NavigateToUpdate">Update</button>
+            <button class="btn btn-sm btn-outline-danger text-black mx-auto w-25" @onclick="DeleteService">Delete</button>
+        </div>
+    }
 
 </div>
 
@@ -41,6 +50,8 @@
 
     public bool IsOpen { get; set; } = false;
 
+    public bool IsAuth { get; set; } = false;
+
     public string NameToAdd { get; set; } = string.Empty;
 
     [Inject]
@@ -49,7 +60,10 @@
     [Inject]
     private IServiceItemService _service { get; set; }
 
-    protected override void OnInitialized()
+    [Inject]
+    private IAuthService _authService { get; set; }
+
+    protected override async Task OnInitializedAsync()
     {
         ServiceItem? service = _service.GetById(Id);
 
@@ -57,6 +71,8 @@
         {
             _nav.NavigateTo("/listservice");
         }
+
+        IsAuth = await _authService.IsAuthenticated();
 
         Service = service;
     }

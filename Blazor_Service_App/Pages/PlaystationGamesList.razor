@@ -1,0 +1,64 @@
+﻿@page "/playstationgames"
+@using Blazor_Service_App.Models
+
+<h1 class="my-3 text-center card p-2 w-50 mx-auto bg-info text-light">PlaystationGamesList</h1>
+
+<div class="card w-75 mx-auto">
+
+@if(Games.Count < 1)
+{
+    <p>Chargement . . .</p>
+}else
+{
+    @foreach (PlaystationGames p in Games)
+    {
+        <div class="card m-3">
+
+            <h3 class="text-center">@p.Name</h3>
+            <p>
+                @foreach (string s in p.Genre)
+                {
+                    @s
+                }
+            </p>
+
+            <p>
+                @foreach (string s in p.Developers)
+                {
+                    @s
+                }
+            </p>
+
+            <p>
+                @foreach (string s in p.Publishers)
+                {
+                    @s
+                }
+            </p>
+
+            <div class="card p-2">
+                @foreach (KeyValuePair<string, string> kvp in p.ReleaseDates)
+                {
+                    <p>@kvp.Key : @kvp.Value</p>
+                }
+            </div>
+
+
+        </div>
+    }
+
+
+}
+</div>
+@code {
+
+    public List<PlaystationGames> Games { get; set; } = new();
+
+    [Inject]
+    private HttpClient _client { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Games = await _client.GetFromJsonAsync<List<PlaystationGames>>("https://api.sampleapis.com/playstation/games");
+    }
+}

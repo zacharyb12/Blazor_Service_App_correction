@@ -1,8 +1,9 @@
 ﻿using Blazor_Service_App.Models;
+using System.Net.Http.Json;
 
 namespace Blazor_Service_App.Services
 {
-    public class ServiceItemService : IServiceItemService
+    public class ServiceItemService(HttpClient _client) : IServiceItemService
     {
         public static List<ServiceItem> MyServices = new()
         {
@@ -14,7 +15,7 @@ namespace Blazor_Service_App.Services
                 Actif = true,
                 Participants = new List<string>(),
                 Type = "Secrétariat",
-                ImageUrl = "impots.jpg",
+                ImageUrl = "https://cdn.pixabay.com/photo/2014/07/06/13/55/calculator-385506_1280.jpg",
                 DateService = DateTime.Now
             },
              new ServiceItem()
@@ -25,7 +26,7 @@ namespace Blazor_Service_App.Services
                 Actif = true,
                 Participants = new List<string>(),
                 Type = "Santé",
-                ImageUrl = "sante.jpg",
+                ImageUrl = "https://cdn.pixabay.com/photo/2015/07/30/14/36/hypertension-867855_1280.jpg",
                 DateService = DateTime.Now
             },
             new ServiceItem()
@@ -36,11 +37,15 @@ namespace Blazor_Service_App.Services
                 Actif = true,
                 Participants = new List<string>(),
                 Type = "Garderie",
-                ImageUrl = "garderie.jpg",
+                ImageUrl = "https://cdn.pixabay.com/photo/2022/07/31/06/09/day-care-center-7355024_1280.jpg",
                 DateService = DateTime.Now
             },
         };
 
+        //public async Task<List<ServiceItem>> GetAll()
+        //{
+        //    return await _client.GetFromJsonAsync<List<ServiceItem>>("");
+        //}
 
         public List<ServiceItem> GetAll()
         {

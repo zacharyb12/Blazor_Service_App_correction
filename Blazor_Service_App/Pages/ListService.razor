@@ -1,18 +1,21 @@
 ﻿@page "/listservice"
 @using Blazor_Service_App.Models;
 
-<h3>ListService</h3>
+<h1 class="my-3 text-center card p-2 w-25 mx-auto bg-info text-light">ListService</h1>
 @if(IsAuth)
 {
-    <NavLink class="btn btn-outline-dark" href="/addservice">Ajout de service</NavLink>
+
+    <div class="text-center my-4">
+        <NavLink class="btn btn-outline-dark" href="/addservice">Ajout de service</NavLink>
+    </div>
 }
 
 @foreach (ServiceItem s in Collections)
 {
-    <div>
-        <h3>@s.Type</h3>
-        <p>@( s.Actif ? "Actif" : "Inactif" )</p>
-        <img src="@s.ImageUrl" alt="@s.Informations"/>
-        <button @onclick="() => NavigateToDetails(s.Id)">Details</button>
+    <div class="card w-75 mx-auto my-3 p-3 text-center">
+        <h2 class="text-center my-3">@s.Type : @( s.Actif ? "Actif" : "Inactif" )</h2>
+        <p class="text-center">@s.DateService.ToString("f")</p>
+        <img src="@s.ImageUrl" alt="@s.Informations" width="400" class="mx-auto rounded shadow"/>
+        <button @onclick="() => NavigateToDetails(s.Id)" class="btn btn-outline-primary mx-auto my-2 w-50">Details</button>
     </div>
 }

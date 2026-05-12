@@ -1,0 +1,131 @@
+﻿@page "/apirequest"
+@using Blazor_Service_App.Models
+@using Blazored.LocalStorage
+@using System.Net.Http.Headers
+@using System.Text.Json
+<h3>ApiRequest</h3>
+
+<div class="card w-75 mx-auto">
+
+    @foreach(Product p in Products)
+    {
+        <div class="card m-5">
+            <p>@p.Name</p>
+            <p>@p.Description</p>
+            <p>@p.Price</p>
+        </div>
+    }
+
+</div>
+
+<EditForm Model="@NewProduct" OnValidSubmit="AddProduct">
+    <DataAnnotationsValidator/>
+
+    <div>
+        <label>Name</label>
+        <input type="text" @bind-value="NewProduct.Name" />
+        <ValidationMessage For="@( () => NewProduct.Name)"/>
+    </div>
+
+    <div>
+        <label>Description</label>
+        <input type="text" @bind-value="NewProduct.Description" />
+        <ValidationMessage For="@( () => NewProduct.Description)" />
+    </div>
+
+    <div>
+        <label>Image</label>
+        <input type="text" @bind-value="NewProduct.ImageUrl" />
+        <ValidationMessage For="@( () => NewProduct.ImageUrl)" />
+    </div>
+
+    <div>
+        <label>Price</label>
+        <input type="text" @bind-value="NewProduct.Price" />
+        <ValidationMessage For="@( () => NewProduct.Price)" />
+    </div>
+
+    <button type="submit" class="btn btn-sm btn-outline-warning">Add</button>
+</EditForm>
+
+<EditForm Model="@loginForm" OnValidSubmit="Login">
+
+    <div>
+        <label>Email</label>
+        <input type="text" @bind-value="loginForm.Email" />
+        <ValidationMessage For="@( () => loginForm.Email)" />
+    </div>
+
+    <div>
+        <label>Password</label>
+        <input type="text" @bind-value="loginForm.Password" />
+        <ValidationMessage For="@( () => loginForm.Password)" />
+    </div>
+
+    <button type="submit">Login</button>
+</EditForm>
+
+<button @onclick="Logout" class="btn btn-outline-danger">Logout</button>
+
+
+@code {
+    [Inject]
+    private HttpClient _client { get; set; }
+
+    [Inject]
+    private ILocalStorageService _localStorage { get; set; }
+
+    public List<Product> Products { get; set; } = new();
+
+    public CreateProductDTOs NewProduct { get; set; } = new();
+
+    public LoginForm loginForm { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Products = await _client.GetFromJsonAsync<List<Product>>("https://localhost:7045/api/Product");
+    }
+
+    private async Task AddProduct()
+    {
+        var token = await _localStorage.GetItemAsStringAsync("Token");
+
+        token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9jb3VudHJ5IjoiQmVsZ2l1bSIsImh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd3MvMjAwOC8wNi9pZGVudGl0eS9jbGFpbXMvcm9sZSI6IlVzZXIiLCJSb2xlIjoiVXNlciIsIlBzZXVkbyI6ImFkbWluQG1haWwuY29tIiwiZXhwIjoxNzc4NTk1MDA3LCJpc3MiOiJSZWNhcFNlY3VyaXR5QVBJIiwiYXVkIjoiUmVjYXBTZWN1cml0eUNsaWVudCJ9.qDlIbGDNi_IT4lH7jNbgx_eq1CKc5BAdNH1h_sash0Y";
+
+        int id = 1;
+
+        var request = new HttpRequestMessage(HttpMethod.Post, $"https://localhost:7045/api/Product?userId={id}");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        request.Content = JsonContent.Create(NewProduct);
+
+        var response = await _client.SendAsync(request);
+
+        if(response.IsSuccessStatusCode)
+        {
+            Products = await _client.GetFromJsonAsync<List<Product>>("https://localhost:7045/api/Product");
+            NewProduct = new();
+        }
+    }
+
+    private async Task Login()
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, $"https://localhost:7045/api/Auth/login");
+        request.Content = JsonContent.Create(loginForm);
+
+        var response = await _client.SendAsync(request);
+
+
+        if(response.IsSuccessStatusCode)
+        {
+            var result = await response.Content.ReadAsStringAsync();
+
+            await _localStorage.SetItemAsStringAsync("token", result);
+        }
+    }
+
+    public async Task Logout()
+    {
+        await _localStorage.ClearAsync();
+    }
+
+}
